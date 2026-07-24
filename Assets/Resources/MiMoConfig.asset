@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50b77cdf096834e98bd69782fb36ec96, type: 3}
+  m_Name: MiMoConfig
+  m_EditorClassIdentifier: 
+  apiKey: tp-cfn9thl46qxrtj7ahe8a3zepzutqtse8lq8d2hefn422l5l7
+  apiBase: https://token-plan-cn.xiaomimimo.com/v1

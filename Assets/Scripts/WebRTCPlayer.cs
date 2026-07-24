@@ -1,6 +1,6 @@
 using System;
-using System.Collections;
 using System.Text;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
@@ -22,10 +22,10 @@ public class WebRTCPlayer : MonoBehaviour
     private string localIceUfrag;
     private string localIcePwd;
 
-    void Start()
+    private async void Start()
     {
         StartCoroutine(WebRTC.Update());
-        StartCoroutine(Play());
+        await PlayAsync();
     }
 
     void OnDestroy()
@@ -34,7 +34,7 @@ public class WebRTCPlayer : MonoBehaviour
         peerConnection?.Dispose();
     }
 
-    private IEnumerator Play()
+    private async UniTask PlayAsync()
     {
         // 创建 PeerConnection
         peerConnection = new RTCPeerConnection();
@@ -49,16 +49,17 @@ public class WebRTCPlayer : MonoBehaviour
 
         // 创建 Offer
         var offerOp = peerConnection.CreateOffer();
-        yield return offerOp;
+        await UniTask.WaitUntil(() => offerOp.IsDone);
 
         var desc = offerOp.Desc;
-        yield return peerConnection.SetLocalDescription(ref desc);
+        var setLocalOp = peerConnection.SetLocalDescription(ref desc);
+        await UniTask.WaitUntil(() => setLocalOp.IsDone);
 
         // 解析本地 ICE 信息
         ParseLocalIceInfo();
 
         // 发送到 WHEP 服务器
-        yield return SendOffer();
+        await SendOfferAsync();
     }
 
     private void ParseLocalIceInfo()
@@ -73,7 +74,7 @@ public class WebRTCPlayer : MonoBehaviour
         }
     }
 
-    private IEnumerator SendOffer()
+    private async UniTask SendOfferAsync()
     {
         string sdp = peerConnection.LocalDescription.sdp;
         Debug.Log($"[WebRTCPlayer] 发送 Offer 到: {whepUrl}");
@@ -85,7 +86,7 @@ public class WebRTCPlayer : MonoBehaviour
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Content-Type", "application/sdp");
 
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         Debug.Log($"[WebRTCPlayer] HTTP 状态码: {request.responseCode}");
         Debug.Log($"[WebRTCPlayer] Result: {request.result}");
@@ -94,7 +95,7 @@ public class WebRTCPlayer : MonoBehaviour
         {
             Debug.LogError($"[WebRTCPlayer] WHEP 请求失败: {request.error}");
             Debug.LogError($"[WebRTCPlayer] 服务器响应: {request.downloadHandler.text}");
-            yield break;
+            return;
         }
 
         // 获取 Session URL
@@ -111,16 +112,17 @@ public class WebRTCPlayer : MonoBehaviour
             type = RTCSdpType.Answer,
             sdp = answerSdp
         };
-        yield return peerConnection.SetRemoteDescription(ref answer);
+        var setRemoteOp = peerConnection.SetRemoteDescription(ref answer);
+        await UniTask.WaitUntil(() => setRemoteOp.IsDone);
 
         // 解析远端 ICE candidates
         ParseRemoteIceCandidates(answerSdp);
 
         // 等待 ICE 收集完成
-        yield return new WaitForSeconds(2f);
+        await UniTask.Delay(2000);
 
         // 发送本地 ICE candidates 到服务器
-        yield return SendLocalIceCandidates();
+        await SendLocalIceCandidatesAsync();
 
         Debug.Log("[WebRTCPlayer] ICE 交换完成，等待视频流...");
     }
@@ -145,12 +147,12 @@ public class WebRTCPlayer : MonoBehaviour
         Debug.Log($"[WebRTCPlayer] 本地 ICE candidate: {candidate.Candidate}");
     }
 
-    private IEnumerator SendLocalIceCandidates()
+    private async UniTask SendLocalIceCandidatesAsync()
     {
         if (string.IsNullOrEmpty(sessionUrl))
         {
             Debug.LogWarning("[WebRTCPlayer] 没有 Session URL，跳过 ICE candidate 发送");
-            yield break;
+            return;
         }
 
         // 构建 trickle ICE 请求
@@ -163,7 +165,7 @@ public class WebRTCPlayer : MonoBehaviour
         request.SetRequestHeader("Content-Type", "application/trickle-ice-sdpfrag");
         request.SetRequestHeader("If-Match", "*");
 
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         if (request.result == UnityWebRequest.Result.Success)
         {

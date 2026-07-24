@@ -1,19 +1,11 @@
-using System.Collections;
-using System.Collections.Generic;
 using Unity.XR.PXR;
 using UnityEngine;
 
 public class Init : MonoBehaviour
 {
-    // Start is called before the first frame update
     void Start()
     {
+        // 开启 Video SeeThrough（MR 透视）
         PXR_Manager.EnableVideoSeeThrough = true;
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

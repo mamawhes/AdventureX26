@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PXR_PlatformSetting
   m_EditorClassIdentifier: 
   entitlementCheckSimulation: 0
-  startTimeEntitlementCheck: 0
-  appID: 
+  startTimeEntitlementCheck: 1
+  appID: 7663482327569580084
   useHighlight: 1
   deviceSN: []

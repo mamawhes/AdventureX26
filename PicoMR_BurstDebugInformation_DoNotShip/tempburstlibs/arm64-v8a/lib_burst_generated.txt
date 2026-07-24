@@ -11,7 +11,6 @@ Library: /Users/mamawhes/work/unity/PicoMR/Temp/BurstOutput/tempburstlibs/arm64-
 --float-mode=Fast
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/mamawhes/work/unity/PicoMR/Temp/Burst
---debug=Full
 --key-folder=/Applications/Unity/Hub/Editor/2022.3.62f3/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/mamawhes/work/unity/PicoMR/Library/Burst
 --output=/Users/mamawhes/work/unity/PicoMR/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
@@ -29,7 +28,6 @@ Library: /Users/mamawhes/work/unity/PicoMR/Temp/BurstOutput/tempburstlibs/arm64-
 --target-framework=NetFramework
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/mamawhes/work/unity/PicoMR/Temp/Burst
---debug=Full
 --key-folder=/Applications/Unity/Hub/Editor/2022.3.62f3/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/mamawhes/work/unity/PicoMR/Library/Burst
 --output=/Users/mamawhes/work/unity/PicoMR/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
