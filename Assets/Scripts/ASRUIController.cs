@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,10 @@ public class ASRUIController : MonoBehaviour
     [Header("Camera Capture")]
     [Tooltip("PICO 透视相机截图（可选，不设置则回退到 Unity 截图）")]
     public PicoCameraCapture cameraCapture;
+
+    [Header("Robot Dog Stream")]
+    [Tooltip("WebRTC 播放器，用于获取机器狗画面")]
+    public WebRTCPlayer robotDogStream;
 
     [Header("Canvas (Scene)")]
     [Tooltip("场景中预置的 Canvas")]
@@ -363,19 +368,8 @@ public class ASRUIController : MonoBehaviour
         {
             SetStatus("正在思考...", new Color(1f, 0.8f, 0f));
 
-            // 优先使用 PicoCameraCapture 获取透视画面，否则回退到 Unity 截图
-            if (cameraCapture != null && cameraCapture.isAvailable)
-            {
-                cameraCapture.CaptureOnce(base64 =>
-                {
-                    chatManager.Chat(text, base64);
-                });
-            }
-            else
-            {
-                var imageBase64 = CaptureViewBase64(chatManager.visionCaptureSize);
-                chatManager.Chat(text, imageBase64);
-            }
+            // 采集两张图片后发送：VR透视画面 + 机器狗画面
+            StartCoroutine(CaptureBothAndChat(text));
         }
         else if (ttsManager != null)
         {
@@ -385,6 +379,88 @@ public class ASRUIController : MonoBehaviour
         else
         {
             SetStatus("识别完成", new Color(0.3f, 0.8f, 1f));
+        }
+    }
+
+    private System.Collections.IEnumerator CaptureBothAndChat(string text)
+    {
+        var images = new List<(string label, string base64)>();
+
+        // 1. VR 透视画面
+        string vrBase64 = null;
+        if (cameraCapture != null && cameraCapture.isAvailable)
+        {
+            // PicoCameraCapture 是异步回调的，等待完成
+            bool vrDone = false;
+            cameraCapture.CaptureOnce(base64 =>
+            {
+                vrBase64 = base64;
+                vrDone = true;
+            });
+
+            float timeout = 3f;
+            while (!vrDone && timeout > 0f)
+            {
+                yield return null;
+                timeout -= Time.deltaTime;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(vrBase64))
+            images.Add(("用户VR透视画面", vrBase64));
+        else
+            images.Add(("用户VR透视画面", CaptureViewBase64(chatManager.visionCaptureSize)));
+
+        // 2. 机器狗画面
+        string robotBase64 = CaptureRobotDogImage();
+        if (!string.IsNullOrEmpty(robotBase64))
+            images.Add(("机器狗画面", robotBase64));
+
+        chatManager.Chat(text, images);
+    }
+
+    /// <summary>从 WebRTC 播放器的显示纹理中截取机器狗画面</summary>
+    private string CaptureRobotDogImage()
+    {
+        if (robotDogStream == null) return null;
+
+        // 通过反射获取 displayImage（避免修改 WebRTCPlayer）
+        var displayImageField = typeof(WebRTCPlayer).GetField("displayImage",
+            System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance);
+        if (displayImageField == null) return null;
+
+        var displayImage = displayImageField.GetValue(robotDogStream) as UnityEngine.UI.RawImage;
+        if (displayImage == null || displayImage.texture == null) return null;
+
+        try
+        {
+            var srcTex = displayImage.texture;
+            var w = Mathf.Min(srcTex.width, 512);
+            var h = Mathf.RoundToInt(w * (srcTex.height / (float)srcTex.width));
+
+            var rt = RenderTexture.GetTemporary(w, h, 0);
+            Graphics.Blit(srcTex, rt);
+
+            var prevActive = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+
+            RenderTexture.active = prevActive;
+            RenderTexture.ReleaseTemporary(rt);
+
+            var bytes = tex.EncodeToJPG(60);
+            Destroy(tex);
+
+            Debug.Log($"[ASR UI] 机器狗截图: {w}x{h}, {bytes.Length / 1024}KB");
+            return System.Convert.ToBase64String(bytes);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"[ASR UI] 机器狗截图失败: {e.Message}");
+            return null;
         }
     }
 

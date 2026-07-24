@@ -9,7 +9,6 @@ using UnityEngine.XR;
 /// 按键映射:
 ///     左摇杆      - 前进/后退/左右平移
 ///     右摇杆 X    - 左转/右转
-///     右手扳机    - 跳舞
 ///     X / A 键    - 站立
 ///     Y / B 键    - 坐下
 ///     左抓握      - 减速
@@ -52,7 +51,6 @@ public class RobotVRController : MonoBehaviour
     private Vector2 rightStick;
 
     // 按钮当前帧状态
-    private bool rightTriggerPressed;
     private bool xButtonPressed;
     private bool yButtonPressed;
     private bool menuPressed;
@@ -67,7 +65,6 @@ public class RobotVRController : MonoBehaviour
     private bool prevLeftGrip;
     private bool prevRightGrip;
     private bool prevMenu;
-    private bool prevRightTrigger;
     private bool prevLeftTrigger;
     private bool prevRightStickClick;
     private bool prevLeftHandValid;
@@ -139,7 +136,6 @@ public class RobotVRController : MonoBehaviour
     {
         if (rightHandValid)
         {
-            rightHand.TryGetFeatureValue(CommonUsages.triggerButton, out rightTriggerPressed);
             rightHand.TryGetFeatureValue(CommonUsages.primaryButton, out xButtonPressed);
             rightHand.TryGetFeatureValue(CommonUsages.secondaryButton, out yButtonPressed);
             rightHand.TryGetFeatureValue(CommonUsages.menuButton, out menuPressed);
@@ -183,11 +179,6 @@ public class RobotVRController : MonoBehaviour
             RobotSocketClient.Instance.Stop();
             RobotSocketClient.Instance.Disconnect();
         }
-        if (rightTriggerPressed && !prevRightTrigger)
-        {
-            Debug.Log("[RobotVRController] 右扳机按下 -> 跳舞");
-            RobotSocketClient.Instance.Dance();
-        }
         if (leftTriggerPressed && !prevLeftTrigger)
         {
             Debug.Log("[RobotVRController] 左扳机按下 -> 打招呼");
@@ -204,7 +195,6 @@ public class RobotVRController : MonoBehaviour
         prevLeftGrip = leftGripPressed;
         prevRightGrip = rightGripPressed;
         prevMenu = menuPressed;
-        prevRightTrigger = rightTriggerPressed;
         prevLeftTrigger = leftTriggerPressed;
         prevRightStickClick = rightStickClick;
     }

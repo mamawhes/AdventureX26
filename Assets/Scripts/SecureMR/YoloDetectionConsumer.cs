@@ -26,7 +26,7 @@ public class YoloDetectionConsumer : MonoBehaviour
     /// <summary>
     /// 由 SecureMRYoloManager 调用的检测结果回调
     /// </summary>
-    public void OnDetectionResult(List<SecureMRYoloManager.DetectionResult> results)
+    public void OnDetectionResult(List<DetectionResult> results)
     {
         if (results == null || results.Count == 0)
             return;
@@ -48,7 +48,7 @@ public class YoloDetectionConsumer : MonoBehaviour
         }
     }
 
-    void OnTargetDetected(SecureMRYoloManager.DetectionResult det)
+    void OnTargetDetected(DetectionResult det)
     {
         Debug.Log($"[YOLO] 检测到 {det.label}，置信度: {det.confidence:F2}");
 

@@ -1,0 +1,36 @@
+{
+    "model_name": "yolov8n_coco",
+    "path_to_zoo": "yolov8n.serialized.bytes",
+    "engine_type": "qnn",
+    "input": [
+        {
+            "name": "images",
+            "shape": [
+                1,
+                640,
+                640,
+                3
+            ],
+            "encoding_type": "FP32",
+            "alias_name": "images"
+        }
+    ],
+    "output": [
+        {
+            "name": "output0",
+            "shape": [
+                1,
+                84,
+                8400
+            ],
+            "encoding_type": "FP32",
+            "alias_name": "output0"
+        }
+    ],
+    "specific_config": {
+        "runtime_order": [
+            "HTP_FIXED8_TF"
+        ],
+        "enable_dynamic_runtime": false
+    }
+}

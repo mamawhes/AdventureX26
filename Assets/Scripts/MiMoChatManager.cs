@@ -43,8 +43,8 @@ public class MiMoChatManager : MonoBehaviour
     [Tooltip("截取当前视野画面发送给大模型（分辨率，0=不开启）")]
     public int visionCaptureSize = 512;
 
-    /// <summary>当前对话要附加的图像 base64</summary>
-    private string _pendingImageBase64;
+    /// <summary>当前对话要附加的图像（label: 图片标记, base64: JPEG数据）</summary>
+    private List<(string label, string base64)> _pendingImages;
 
     public bool IsRunning => _isRunning;
     public string CurrentResponse => _currentResponse;
@@ -67,7 +67,9 @@ public class MiMoChatManager : MonoBehaviour
     /// <summary>
     /// 发送对话请求（自动带入历史上下文）
     /// </summary>
-    public void Chat(string userMessage, string imageBase64 = null, bool useSystemPrompt = true)
+    /// <param name="userMessage">用户消息文本</param>
+    /// <param name="images">要附加的图片列表，每项 (标签, base64 JPEG数据)，为 null 或空时不发图片</param>
+    public void Chat(string userMessage, List<(string label, string base64)> images = null, bool useSystemPrompt = true)
     {
         if (_isRunning)
         {
@@ -93,13 +95,20 @@ public class MiMoChatManager : MonoBehaviour
 
         _currentResponse = "";
         _isRunning = true;
-        _pendingImageBase64 = imageBase64;
+        _pendingImages = images;
 
         // 记录用户消息到历史（仅文本）
         _messageHistory.Add(new ChatMessage { role = "user", content = userMessage });
 
         onChatStart?.Invoke();
-        Debug.Log($"[MiMo Chat] 发送消息（历史 {_messageHistory.Count / 2} 轮）: {(userMessage.Length > 100 ? userMessage.Substring(0, 100) + "..." : userMessage)}{(string.IsNullOrEmpty(imageBase64) ? "" : " + 图片")}");
+        var imgDesc = "";
+        if (images != null && images.Count > 0)
+        {
+            var labels = new List<string>();
+            foreach (var img in images) labels.Add(img.label);
+            imgDesc = $" + 图片({string.Join(", ", labels)})";
+        }
+        Debug.Log($"[MiMo Chat] 发送消息（历史 {_messageHistory.Count / 2} 轮）: {(userMessage.Length > 100 ? userMessage.Substring(0, 100) + "..." : userMessage)}{imgDesc}");
 
         StartCoroutine(SendChatRequest(useSystemPrompt));
     }
@@ -135,18 +144,26 @@ public class MiMoChatManager : MonoBehaviour
 
         // 3. 当前用户消息（可能有图片）
         var currentMsg = _messageHistory[lastIdx];
-        if (!string.IsNullOrEmpty(_pendingImageBase64))
+        if (_pendingImages != null && _pendingImages.Count > 0)
         {
-            // 带图片的内容数组
+            // 带图片的内容数组：文本 → 每张图前加标签文本 → 图片
             messagesBuilder.Append($@"
                 {{
                     ""role"": ""user"",
                     ""content"": [
-                        {{""type"": ""text"", ""text"": ""{EscapeJson(currentMsg.content)}""}},
-                        {{""type"": ""image_url"", ""image_url"": {{""url"": ""data:image/jpeg;base64,{_pendingImageBase64}""}}}}
+                        {{""type"": ""text"", ""text"": ""{EscapeJson(currentMsg.content)}""}}");
+
+            foreach (var img in _pendingImages)
+            {
+                messagesBuilder.Append($@",
+                        {{""type"": ""text"", ""text"": ""[{img.label}]""}},
+                        {{""type"": ""image_url"", ""image_url"": {{""url"": ""data:image/jpeg;base64,{img.base64}""}}}}");
+            }
+
+            messagesBuilder.Append(@"
                     ]
-                }},");
-            _pendingImageBase64 = null; // 使用后清除
+                },");
+            _pendingImages = null; // 使用后清除
         }
         else
         {
