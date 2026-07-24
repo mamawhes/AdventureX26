@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/Samples/XR Interaction Toolkit/3.0.10/Starter Assets/DemoScene.unity
+    guid: 319dafa5c80f29f428dc1e0d03f04177
+  - enabled: 1
+    path: Assets/Scenes/VRScene.unity
+    guid: a07c86a7ad2b74a8cb4e9845412ed1c8
+  m_configObjects:
+    Unity.XR.PICO.LivePreview.Settings: {fileID: 11400000, guid: bf4ca901da566403882aed5bb728e341,
+      type: 2}
+    Unity.XR.PXR.Settings: {fileID: 11400000, guid: 6efeacdcd6e1743609edce75904556a9,
+      type: 2}
+    com.unity.input.settings: {fileID: 11400000, guid: ea0621d1b979645c0841e218fb2fadd4,
+      type: 2}
+    com.unity.renderstreaming.settings: {fileID: 11400000, guid: eaaad242393318e4f85c45e69c8837f0,
+      type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 9e027fc90829a48c89e23919cd293b2d,
+      type: 2}
