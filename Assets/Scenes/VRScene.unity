@@ -666,6 +666,7 @@ MonoBehaviour:
   resultText: {fileID: 881555320}
   statusText: {fileID: 1988180535}
   maxHistoryChars: 3000
+  scrollSpeed: 0.5
 --- !u!114 &240881339
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -762,6 +763,7 @@ MonoBehaviour:
   onChatComplete:
     m_PersistentCalls:
       m_Calls: []
+  moveDuration: 2
   visionCaptureSize: 512
 --- !u!114 &240881342
 MonoBehaviour:
@@ -2290,7 +2292,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -336, y: 31}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &881555319
 CanvasRenderer:
@@ -21919,7 +21921,7 @@ MonoBehaviour:
   minEyeTextureScale: 0.7
   maxEyeTextureScale: 1.26
   enableSuperResolution: 0
-  useRecommendedAntiAliasingLevel: 1
+  useRecommendedAntiAliasingLevel: 0
   usePremultipliedAlpha: 0
   useLayerBlend: 0
   srcColor: 1

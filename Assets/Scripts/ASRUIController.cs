@@ -50,6 +50,10 @@ public class ASRUIController : MonoBehaviour
     private readonly StringBuilder _conversationHistory = new StringBuilder();
     private UnityEngine.UI.ScrollRect _scrollRect;
 
+    [Header("Scroll (Right Joystick)")]
+    [Tooltip("右摇杆控制滚动速度")]
+    public float scrollSpeed = 0.5f;
+
     // ─── XR 扳机输入 ───
     private InputDevice _rightHand;
     private bool _rightHandValid;
@@ -131,8 +135,12 @@ public class ASRUIController : MonoBehaviour
             rt.anchoredPosition = Vector2.zero;
         }
 
-        // 缓存 ScrollRect
+        // 缓存 ScrollRect，禁用射线拖动，改用右摇杆控制
         _scrollRect = sceneCanvas.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
+        if (_scrollRect != null)
+        {
+            _scrollRect.enabled = false; // 禁用射线/触摸拖动
+        }
 
         // 绑定 ASR 回调
         speechToTextManager.onAsrResult.AddListener(OnAsrResult);
@@ -254,6 +262,20 @@ public class ASRUIController : MonoBehaviour
             }
 
             _rightPinchPrev = pinchCur;
+        }
+
+        // ── 右摇杆控制对话框滚动 ──
+        if (_scrollRect != null && _rightHandValid)
+        {
+            Vector2 joystick;
+            if (_rightHand.TryGetFeatureValue(CommonUsages.primary2DAxis, out joystick))
+            {
+                if (Mathf.Abs(joystick.y) > 0.1f)
+                {
+                    _scrollRect.verticalNormalizedPosition += joystick.y * scrollSpeed * Time.deltaTime;
+                    _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(_scrollRect.verticalNormalizedPosition);
+                }
+            }
         }
     }
 

@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Networking;
+using Cysharp.Threading.Tasks;
 
 /// <summary>
 /// 小米 MiMo 大语言模型对话管理器
@@ -47,6 +48,10 @@ public class MiMoChatManager : MonoBehaviour
     private bool _isRunning;
     private string _currentResponse = "";
     private int _toolCallRounds;
+
+    [Header("Move Control")]
+    [Tooltip("机器狗移动持续时长（秒），模拟持续按住摇杆的效果")]
+    public float moveDuration = 2f;
 
     [Header("Vision")]
     [Tooltip("截取当前视野画面发送给大模型（分辨率，0=不开启）")]
@@ -217,8 +222,8 @@ public class MiMoChatManager : MonoBehaviour
                     if (ma.TryGetValue("vx", out var vs)) float.TryParse(vs, out vx);
                     if (ma.TryGetValue("vy", out var vyS)) float.TryParse(vyS, out vy);
                     if (ma.TryGetValue("wz", out var wzS)) float.TryParse(wzS, out wz);
-                    RobotSocketClient.Instance.Move(vx, vy, wz);
-                    result = $"机器狗正在移动 (vx={vx:F2}, vy={vy:F2}, wz={wz:F2})";
+                    MoveLoopAsync(vx, vy, wz).Forget();
+                    result = $"机器狗正在移动 (vx={vx:F2}, vy={vy:F2}, wz={wz:F2})，持续 {moveDuration:F1} 秒";
                     break;
                 case "pose":
                     var pa = ParseArgs(argumentsJson);
@@ -242,6 +247,20 @@ public class MiMoChatManager : MonoBehaviour
             Debug.LogError($"[MiMo Chat] Function Call 错误: {result}");
         }
         return result;
+    }
+
+    /// <summary>模拟摇杆持续控制：每帧发送 Move 指令，到达时长后自动 Stop</summary>
+    private async UniTaskVoid MoveLoopAsync(float vx, float vy, float wz)
+    {
+        var elapsed = 0f;
+        while (elapsed < moveDuration)
+        {
+            RobotSocketClient.Instance.Move(vx, vy, wz);
+            await UniTask.Yield();
+            elapsed += Time.deltaTime;
+        }
+        RobotSocketClient.Instance.RecoveryStand();
+        Debug.Log($"[MiMo Chat] 移动结束，已恢复站立 (vx={vx:F2}, vy={vy:F2}, wz={wz:F2}, 持续 {moveDuration:F1}s)");
     }
 
     /// <summary>用 Newtonsoft 解析 arguments（兼容 string 和 object 两种格式）</summary>
