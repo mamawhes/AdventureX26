@@ -63,7 +63,7 @@ Desktop.ini
 *.dll
 *.ilk
 *.meta.bak
-
+*.meta
 # Mono / .NET
 [Mm]ono[Cc]rash/
 GeneratedProjects/
@@ -78,3 +78,4 @@ sysinfo.txt
 # 其他临时文件
 *.bak
 *~
+Assets/Resources/best.onnx

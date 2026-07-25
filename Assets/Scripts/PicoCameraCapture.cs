@@ -419,6 +419,15 @@ public class PicoCameraCapture : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 获取最新一帧相机纹理（Enterprise/PXR 模式为原始相机帧，可能为 null）
+    /// 供实时推理（如 YOLO）使用，不做 JPEG 编码
+    /// </summary>
+    public Texture2D GetLatestFrameTexture()
+    {
+        return _workTex;
+    }
+
     // ============================================================
     // CaptureOnce - 公开入口
     // ============================================================

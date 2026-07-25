@@ -559,6 +559,8 @@ GameObject:
   - component: {fileID: 240881340}
   - component: {fileID: 240881341}
   - component: {fileID: 240881342}
+  - component: {fileID: 240881344}
+  - component: {fileID: 240881343}
   m_Layer: 0
   m_Name: AI
   m_TagString: Untagged
@@ -716,6 +718,48 @@ MonoBehaviour:
   isAvailable: 0
   statusMessage: "\u672A\u521D\u59CB\u5316"
   activeMode: '-'
+--- !u!114 &240881343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 240881335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9206d338d3888469d8d226797fc8023e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  detector: {fileID: 240881344}
+  canvas: {fileID: 0}
+  panelWidth: 1
+  distanceFromCamera: 1.5
+  boxColor: {r: 0.2, g: 1, b: 0.2, a: 1}
+  boxThickness: 3
+  showPreview: 1
+--- !u!114 &240881344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 240881335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52034840e85214a12b92b6427611d9fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  modelName: best
+  inputSize: 640
+  confidenceThreshold: 0.25
+  iouThreshold: 0.45
+  classNames: []
+  cameraCapture: {fileID: 240881342}
+  isReady: 0
+  statusMessage: "\u672A\u521D\u59CB\u5316"
+  lastInferenceMs: 0
+  autoDetect: 1
+  detectInterval: 0.15
 --- !u!1 &336426667
 GameObject:
   m_ObjectHideFlags: 0
