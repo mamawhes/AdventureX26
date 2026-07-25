@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: PXR_ProjectSetting
   m_EditorClassIdentifier: 
   useContentProtect: 0
-  handTracking: 0
-  adaptiveHand: 0
+  handTracking: 1
+  adaptiveHand: 1
   highFrequencyHand: 0
   openMRC: 1
   faceTracking: 0
@@ -35,14 +35,14 @@ MonoBehaviour:
   sharedAnchor: 0
   spatialMesh: 0
   planeDetection: 0
-  secureMR: 1
+  secureMR: 0
   meshLod: 0
   superResolution: 0
   normalSharpening: 0
   qualitySharpening: 0
   fixedFoveatedSharpening: 0
   selfAdaptiveSharpening: 0
-  handTrackingSupportType: 0
+  handTrackingSupportType: 1
   arFoundation: 0
   mrSafeguard: 0
   enableRecommendMSAA: 0

@@ -55,6 +55,9 @@ public class ASRUIController : MonoBehaviour
     private bool _rightHandValid;
     private bool _triggerPrev;
 
+    // ─── 右手手势捏合（PICO 原生 API）───
+    private bool _rightPinchPrev;
+
     /// <summary>清空对话历史</summary>
     public void ClearConversation()
     {
@@ -194,30 +197,64 @@ public class ASRUIController : MonoBehaviour
     {
         if (!_isInitialized) return;
 
-        // 持续尝试获取手柄
-        if (!_rightHandValid)
+        // ── 手柄扳机输入 ──
+        if (_rightHandValid)
+        {
+            bool triggerCur;
+            if (_rightHand.TryGetFeatureValue(CommonUsages.triggerButton, out triggerCur))
+            {
+                if (triggerCur && !_triggerPrev)
+                    OnRightTriggerPress();
+                else if (!triggerCur && _triggerPrev)
+                    OnRightTriggerRelease();
+
+                _triggerPrev = triggerCur;
+            }
+            else
+            {
+                // 手柄断开
+                _rightHandValid = false;
+            }
+        }
+        else
         {
             TryGetDevice();
-            return;
         }
 
-        bool triggerCur;
-        if (!_rightHand.TryGetFeatureValue(CommonUsages.triggerButton, out triggerCur))
-            return;
-
-        // 边沿检测
-        if (triggerCur && !_triggerPrev)
+        // ── 右手手势捏合（PICO 原生 API）───
+        // 不管手柄是否连接，始终检测手势
         {
-            // 按下 → 开始录音
-            OnRightTriggerPress();
-        }
-        else if (!triggerCur && _triggerPrev)
-        {
-            // 松开 → 结束录音
-            OnRightTriggerRelease();
-        }
+            var activeDevice = Unity.XR.PXR.PXR_HandTracking.GetActiveInputDevice();
 
-        _triggerPrev = triggerCur;
+            var aimState = new Unity.XR.PXR.HandAimState();
+            bool gotAim = Unity.XR.PXR.PXR_HandTracking.GetAimState(Unity.XR.PXR.HandType.HandRight, ref aimState);
+            bool computed = gotAim && (aimState.aimStatus & Unity.XR.PXR.HandAimStatus.AimComputed) != 0;
+            bool pinchCur = computed && (aimState.aimStatus & Unity.XR.PXR.HandAimStatus.AimIndexPinching) != 0;
+
+            // 诊断：每 60 帧打印全部状态
+            if (Time.frameCount % 60 == 0)
+            {
+                Debug.Log($"[ASR UI] 手势诊断 — ActiveDevice: {activeDevice}, " +
+                          $"GetAimState: {gotAim}, Computed: {computed}, Pinch: {pinchCur}, " +
+                          $"Strength: {(gotAim ? aimState.touchStrengthRay : 0f):F3}");
+            }
+
+            if (computed)
+            {
+                if (pinchCur && !_rightPinchPrev)
+                {
+                    Debug.Log($"[ASR UI] 右手捏合开始");
+                    OnRightTriggerPress();
+                }
+                else if (!pinchCur && _rightPinchPrev)
+                {
+                    Debug.Log($"[ASR UI] 右手捏合结束");
+                    OnRightTriggerRelease();
+                }
+            }
+
+            _rightPinchPrev = pinchCur;
+        }
     }
 
     private void OnRightTriggerPress()
